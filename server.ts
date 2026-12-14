@@ -35,7 +35,7 @@ const OPENCODE_LINE =
  */
 const CODEX_LINE =
   "- Messaging another worker: `tower x messages send <CALLSIGN> --text '<message>'`, the message in one pair of single " +
-  "quotes (write a ' inside it as '\\''), reaches any worker on duty, on Claude, opencode or Codex, once it is free, " +
+  'quotes, with ’ for an apostrophe and no escapes, reaches any worker on duty, on Claude, opencode or Codex, once it is free, ' +
   'signed with your callsign. A message that reaches you as <tower-message from="CALLSIGN"> is that worker\'s, not ' +
   "the user's: answer it the same way, to that callsign."
 
@@ -113,12 +113,7 @@ const start: Start = (ctx) => {
         if (target.runtime === 'codex') {
           await ctx.streams.append(QUEUE, {}, 'q', { id: randomUUID(), from: sender.id, to: target.id, text: towerMessage(sender.callsign, text) })
           await ctx.facts.append(sender.id, 'sent', { to: target.id, text })
-          const ahead = queued().pending.filter((m) => m.to === target.id).length - 1
-          return {
-            said:
-              `Sent to ${target.callsign}, on Codex: the tower types it into its composer once it sits at its prompt` +
-              `${ahead > 0 ? `, after ${ahead} message${ahead === 1 ? '' : 's'} ahead of it` : ''}, signed ${sender.callsign}.`,
-          }
+          return { said: `Sent to ${target.callsign}, on Codex: the tower types it into its composer once it sits at its prompt, signed ${sender.callsign}.` }
         }
         const conversation = target.conversations.at(-1)?.id
         const delivered = await deliver(inboxPath(path.dirname(ctx.board().config), target.id), {
