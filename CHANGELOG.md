@@ -6,6 +6,8 @@ the tower reads it, and each is tagged `v<version>`, the tag's message carrying 
 
 ## [Unreleased]
 
+## [1.1] - 2026-12-14
+
 ### Added
 - Workers on Codex take messages and send them. Codex loads no plugin the tower names, so a message to a Codex worker
   waits in the system stream `queue` and the tower types it into the worker's composer (`tower/submit/at-prompt`,
@@ -21,5 +23,6 @@ the tower reads it, and each is tagged `v<version>`, the tag's message carrying 
   and SendMessage through the tower.
 - Its plugins run the `tower` command from the session's PATH, since they no longer live in the tower's checkout.
 
-[Unreleased]: https://github.com/agencyenterprise/tower-extension-messages/compare/v1.0...HEAD
+[Unreleased]: https://github.com/agencyenterprise/tower-extension-messages/compare/v1.1...HEAD
+[1.1]: https://github.com/agencyenterprise/tower-extension-messages/releases/tag/v1.1
 [1.0]: https://github.com/agencyenterprise/tower-extension-messages/releases/tag/v1.0

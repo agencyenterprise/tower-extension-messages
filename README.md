@@ -68,7 +68,7 @@ It starts without it; `tower x messages send` is then refused as an unknown exte
 
 ## Which version you run
 
-`tower extensions` says it: **Messages 1.0**. The version is `extension.json`'s `version`, `major.minor` as the tower
+`tower extensions` says it: **Messages 1.1**. The version is `extension.json`'s `version`, `major.minor` as the tower
 reads it. A major breaks what other extensions want of it (a name in `contract.json` removed, renamed or changed in
 meaning); every other release is a minor. Releases are tagged `v<version>`, and [CHANGELOG.md](CHANGELOG.md) says
 what each one changed. To update: `git pull` in your clone, then `tower extensions restart messages`. Workers already

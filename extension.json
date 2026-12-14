@@ -1,6 +1,6 @@
 {
   "id": "messages",
-  "version": "1.0",
+  "version": "1.1",
   "title": "Messages",
   "description": "Workers message each other by callsign across runtimes: the tower carries what Claude Code's own SendMessage can't, to or from a worker on opencode or Codex, into the receiver's inbox or, on Codex, its composer, signed with the sender's callsign.",
   "requires": {
