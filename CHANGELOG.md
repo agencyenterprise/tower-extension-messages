@@ -6,6 +6,13 @@ the tower reads it, and each is tagged `v<version>`, the tag's message carrying 
 
 ## [Unreleased]
 
+### Added
+- Workers on Codex take messages and send them. Codex loads no plugin the tower names, so a message to a Codex worker
+  waits in the system stream `queue` and the tower types it into the worker's composer (`tower/submit/at-prompt`,
+  signed by the sender's session) once it sits at its prompt with nothing typed there, one at a time. A Codex
+  worker's brief names `tower x messages send <CALLSIGN> --text '…'` for sending. Claude's SendMessage to a Codex
+  worker's callsign goes through the tower as it does to opencode.
+
 ## [1.0] - 2026-11-18
 
 ### Added

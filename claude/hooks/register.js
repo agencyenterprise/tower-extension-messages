@@ -1,7 +1,7 @@
 /**
  * The messages extension's module in every Claude session on a floor where it is on. It takes the messages the tower
  * delivers to this session (`takeMessages`), and hands the tower a SendMessage Claude couldn't deliver itself
- * (`throughTower`): one to a worker on opencode, which carries no name Claude knows.
+ * (`throughTower`): one to a worker on opencode or Codex, which carries no name Claude knows.
  */
 
 /**

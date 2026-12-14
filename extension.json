@@ -2,7 +2,7 @@
   "id": "messages",
   "version": "1.0",
   "title": "Messages",
-  "description": "Workers message each other by callsign across runtimes: the tower carries what Claude Code's own SendMessage can't, to or from a worker on opencode, into the receiver's inbox, signed with the sender's callsign.",
+  "description": "Workers message each other by callsign across runtimes: the tower carries what Claude Code's own SendMessage can't, to or from a worker on opencode or Codex, into the receiver's inbox or, on Codex, its composer, signed with the sender's callsign.",
   "requires": {
     "tower": "2.0"
   },
@@ -21,6 +21,76 @@
         "properties": {
           "to": { "type": "string", "minLength": 1 },
           "text": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "streams": {
+    "queue": {
+      "scope": "system",
+      "description": "Messages to workers on Codex, which has no inbox: each queued, then typed into the receiver's composer with tower/submit/at-prompt once it sits at its prompt, or dropped when it can't be.",
+      "facts": {
+        "q": {
+          "description": "A message queued for a worker on Codex: the sessions of its sender and receiver, and the whole prompt, in its envelope.",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "from",
+              "to",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "d": {
+          "description": "A queued message submitted into its receiver's composer.",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x": {
+          "description": "A queued message dropped undelivered, and why: its receiver no longer running, or the core refusing it for good.",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "why"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     }
@@ -54,7 +124,7 @@
           "said": { "type": "string" }
         }
       },
-      "description": "Hand a message to a worker's inbox, signed with the calling worker's callsign: its runtime takes it in as a prompt once it is free. For a pair Claude Code's own SendMessage can't connect: a worker on opencode at either end.",
+      "description": "Hand a message to a worker, signed with the calling worker's callsign: its runtime takes it in as a prompt once it is free (a worker on Codex: typed into its composer once it sits at its prompt). For a pair Claude Code's own SendMessage can't connect: a worker on opencode or Codex at either end.",
       "cli": {
         "positional": ["to"],
         "stdin": "text",
@@ -64,7 +134,7 @@
     }
   },
   "guidance": {
-    "brief": "Workers on opencode are messaged too: SendMessage to their callsign, carried by the tower. A <tower-message from=\"CALLSIGN\"> prompt is that worker's message.",
-    "full": "The tower carries messages between workers that Claude Code's own SendMessage can't connect: a worker on opencode, at either end.\n\n- On Claude Code: SendMessage as always. `to` set to a worker's callsign reaches it whatever it runs on: what Claude can't deliver itself, to a worker on opencode, goes through the tower.\n- On opencode: the SendMessage tool, `{to, message}`, `to` the callsign.\n- From a shell: `tower x messages send <CALLSIGN> <<'EOF'` … `EOF`.\n\nA message waits in the receiver's inbox until it is free, and reaches it as a prompt `<tower-message from=\"CALLSIGN\">…</tower-message>`: that worker's message, not the user's. Answer it the same way, to that callsign. Two workers both on Claude Code message each other with SendMessage alone; the tower refuses to carry theirs. A worker that started before this was on its floor has no inbox: `tower submit` types into its composer instead."
+    "brief": "Workers on opencode and Codex are messaged too: SendMessage to their callsign, carried by the tower. A <tower-message from=\"CALLSIGN\"> prompt is that worker's message.",
+    "full": "The tower carries messages between workers that Claude Code's own SendMessage can't connect: a worker on opencode or Codex, at either end.\n\n- On Claude Code: SendMessage as always. `to` set to a worker's callsign reaches it whatever it runs on: what Claude can't deliver itself, to a worker on opencode or Codex, goes through the tower.\n- On opencode: the SendMessage tool, `{to, message}`, `to` the callsign.\n- On Codex: from the shell, `tower x messages send <CALLSIGN> --text '<message>'`, the message in one pair of single quotes, so Codex's rule for `tower` lets it run without asking.\n- From a shell: `tower x messages send <CALLSIGN> <<'EOF'` … `EOF`.\n\nA message waits until the receiver is free, and reaches it as a prompt `<tower-message from=\"CALLSIGN\">…</tower-message>`: that worker's message, not the user's. Answer it the same way, to that callsign. A worker on Codex has no inbox: the tower types the message into its composer once it sits at its prompt with nothing typed there. Two workers both on Claude Code message each other with SendMessage alone; the tower refuses to carry theirs. A worker on Claude or opencode that started before this was on its floor has no inbox: `tower submit` types into its composer instead."
   }
 }
