@@ -4,6 +4,9 @@
   "names": [
     "verbs.send",
     "facts.sent",
+    "streams.queue.q",
+    "streams.queue.d",
+    "streams.queue.x",
     "words.send",
     "words.send.--to",
     "words.send.--text",

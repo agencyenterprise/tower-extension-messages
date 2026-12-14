@@ -5,8 +5,8 @@ fork's `extensions/messages`, and moved here so the tower's core carries no mess
 
 ## The problem
 
-Claude's workers reach each other with Claude Code's own `SendMessage`, which reaches no opencode session, and
-opencode has no messages between workers of its own. A crew mixing runtimes, as the lab's do (roles on another model
+Claude's workers reach each other with Claude Code's own `SendMessage`, which reaches no opencode or Codex session,
+and neither opencode nor Codex has messages between workers of its own. A crew mixing runtimes, as the lab's do (roles on another model
 family through opencode), couldn't talk: `tower submit` typed into a composer, refused while the worker was busy or
 its composer held text, signed by nothing but its text, and needed a session id.
 
@@ -46,6 +46,20 @@ extension before core), and the core keeps no messages of its own.
 - **The `tower` command.** Both plugins run `tower x messages send` from the PATH the tower started the session with,
   which `npm run setup` in the tower fills with `npm link`. Bundled, they named the tower mod's own `bin/tower` beside
   them; out of the tower's checkout there is no such path to name.
+- **Codex, with no inbox: a queue.** Codex loads no plugin the tower names (a Codex plugin loads only once installed
+  into the user's own `CODEX_HOME`, and the tower's config check refuses `runtimes.codex.plugins`), so no listener
+  runs in a Codex session. For a receiver on Codex the verb appends the message to the system stream `queue`
+  ([`queue.ts`](../queue.ts)) and logs `sent` at once. Every two seconds the server types each Codex receiver's oldest
+  message into its composer with the core's `tower/submit/at-prompt`, the sender named as the prompt's origin (`by`),
+  only once the worker sits at its prompt (idle, done or failed) with nothing typed there: one at a time, since the
+  first starts a turn. A refusal for being busy or a composer holding text waits for a later tick; `moved` (the worker
+  started a turn or someone typed while it was typed) leaves the text unsent in its composer, and typing it again would
+  double it, so it leaves the queue; a receiver no longer running drops its messages, since a resumed worker is a new
+  session. The stream keeps the queue across a restart of the extension.
+- **Codex's sending.** Codex has no SendMessage, and no tool a plugin could add: the launch contributor adds a line to a
+  Codex worker's brief (its `developer_instructions`) naming `tower x messages send <CALLSIGN> --text '…'`, the text
+  in one pair of single quotes, since Codex runs a `tower …` command outside its sandbox under the user's
+  `prefix_rule` only when it splits into plain words: a heredoc asks the user first.
 - **An idle opencode worker loses its inbox unless the user's config says otherwise.** opencode unloads a directory's
   plugins after an hour with no session running, and the inbox with them, until its next prompt. The tower's launch
   leaves `experimental.location_idle_timeout` to the user's own `opencode.json`, so the [README](../README.md) asks
@@ -72,5 +86,6 @@ any later reading (the lab derives its counts from conversations).
 
 ## Impact
 
-Workers on Claude and opencode message each other alike by callsign, signed, waiting for the receiver to be free. A
-worker that started before the extension was on its floor has no inbox until resumed.
+Workers on Claude, opencode and Codex message each other alike by callsign, signed, waiting for the receiver to be
+free. A worker on Claude or opencode that started before the extension was on its floor has no inbox until resumed; a
+worker on Codex needs none, so it takes messages whenever it started.

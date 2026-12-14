@@ -1,15 +1,18 @@
 # Messages
 
 Workers message each other by callsign across runtimes: the tower carries what Claude Code's own `SendMessage` can't,
-to or from a worker on opencode. It is an extension of [the tower](https://github.com/RegiByte/the-tower): read the
+to or from a worker on opencode or Codex. It is an extension of [the tower](https://github.com/RegiByte/the-tower): read the
 tower's [guide to extending it](https://github.com/RegiByte/the-tower/blob/main/docs/extending.md) for the terms below
 (verbs, facts, launch contributors, runtime plugins). [docs/design.md](docs/design.md) says how it works and why.
 
 ## What it adds
 
 - **On Claude Code:** `SendMessage` as always, `to` a callsign. A send Claude can't deliver itself (to a worker on
-  opencode) goes through the tower.
+  opencode or Codex) goes through the tower.
 - **On opencode:** a `SendMessage` tool, `{to, message}`, as Claude Code's, and a line in the worker's brief naming it.
+- **On Codex:** a line in the worker's brief naming `tower x messages send <CALLSIGN> --text '…'`, since Codex loads
+  no plugin the tower names. Messages to a Codex worker are queued by the tower and typed into its composer once it
+  sits at its prompt with nothing typed there.
 - **From a shell:** `tower x messages send <CALLSIGN> <<'EOF'` … `EOF` (the verb `messages/send {to, text}`).
 - **The fact `sent {to, text}`** in the sender's log, for whoever reads it later (the lab counts a crew's talk from
   it and from the conversations).
@@ -65,7 +68,7 @@ It starts without it; `tower x messages send` is then refused as an unknown exte
 
 ## Which version you run
 
-`tower extensions` says it: **Messages 1.0**. The version is `extension.json`'s `version`, `major.minor` as the tower
+`tower extensions` says it: **Messages 1.1**. The version is `extension.json`'s `version`, `major.minor` as the tower
 reads it. A major breaks what other extensions want of it (a name in `contract.json` removed, renamed or changed in
 meaning); every other release is a minor. Releases are tagged `v<version>`, and [CHANGELOG.md](CHANGELOG.md) says
 what each one changed. To update: `git pull` in your clone, then `tower extensions restart messages`. Workers already
