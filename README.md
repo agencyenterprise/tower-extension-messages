@@ -1,5 +1,13 @@
 # Messages
 
+> [!WARNING]
+> **Paused: this extension is no longer maintained or used.** The tower now carries mail between workers and the user
+> itself: Messages (the bundled `comms` extension) and `tower m`, which outlive sessions and reach workers on any
+> runtime, opencode and Codex included. To message a worker, `tower m send @CALLSIGN <text>` mails it (it waits in
+> their pending until they answer), and `tower submit <session> <text>` types a prompt to a running one; `tower agents`
+> says how each worker is reached now. If you added this extension, remove `extensions.messages` from your
+> `~/.tower/config.json`. The rest of this README describes it as it was.
+
 Workers message each other by callsign across runtimes: the tower carries what Claude Code's own `SendMessage` can't,
 to or from a worker on opencode or Codex. It is an extension of [the tower](https://github.com/RegiByte/the-tower): read the
 tower's [guide to extending it](https://github.com/RegiByte/the-tower/blob/main/docs/extending.md) for the terms below
